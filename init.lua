@@ -203,6 +203,7 @@ require("lazy").setup({
                     [".svg"]       = { glyph = "", hl = "MiniIconsYellow" },
                     ["Dockerfile"] = { glyph = "", hl = "MiniIconsBlue" },
                     ["Makefile"]   = { glyph = "", hl = "MiniIconsOrange" },
+                    [".cs"]        = { glyph = "", hl = "MiniIconsGreen" },
                 },
                 filename = {
                     [".bashrc"]       = { glyph = "", hl = "MiniIconsGreen" },
@@ -379,7 +380,7 @@ require("lazy").setup({
             local parsers = {
                 "go", "python", "javascript", "typescript",
                 "html", "css", "tsx", "json", "markdown", "markdown_inline",
-                "make", "svelte", "vue", "rust", "lua", "vim", "vimdoc", "bash", "yaml",
+                "make", "svelte", "vue", "rust", "lua", "vim", "vimdoc", "bash", "yaml", "c_sharp",
             }
             require("nvim-treesitter").install(parsers)
 
@@ -491,6 +492,7 @@ require("lazy").setup({
                     go              = { "goimports", "gofumpt" },
                     rust            = { "rustfmt" },
                     lua             = { "stylua" },
+                    cs              = { "csharpier" },
                 },
                 default_format_opts = { lsp_format = "fallback" },
                 format_on_save      = { timeout_ms = 500 },
@@ -523,7 +525,15 @@ require("lazy").setup({
     {
         "mason-org/mason-lspconfig.nvim",
         dependencies = {
-            { "mason-org/mason.nvim", opts = {} },
+            {
+                "mason-org/mason.nvim",
+                opts = {
+                    registries = {
+                        "github:mason-org/mason-registry",
+                        "github:Crashdummyy/mason-registry", -- provides `roslyn`
+                    },
+                }
+            },
             "neovim/nvim-lspconfig",
         },
         opts = {
@@ -532,7 +542,9 @@ require("lazy").setup({
                 "jsonls", "html", "cssls", "tailwindcss", "emmet_ls",
                 "svelte", "rust_analyzer", "lua_ls",
             },
-            automatic_enable = true, -- replaces the old handlers table (mason-lspconfig v2 / nvim 0.11+)
+            automatic_enable = {
+                exclude = { "roslyn" }, -- roslyn.nvim manages its own startup
+            },
         },
     },
 
@@ -547,6 +559,38 @@ require("lazy").setup({
                 { path = "${3rd}/luv/library",    words = { "vim%.uv" } },
             },
         },
+    },
+
+    -- C#
+    {
+        "seblyng/roslyn.nvim",
+        ft = { "cs", "razor" },
+        ---@module 'roslyn.config'
+        opts = {
+            -- "auto" lets Roslyn pick the .sln/.csproj; use "off" if it's too noisy
+            filewatching = "auto",
+        },
+        config = function(_, opts)
+            vim.lsp.config("roslyn", {
+                settings = {
+                    ["csharp|inlay_hints"] = {
+                        csharp_enable_inlay_hints_for_implicit_object_creation = true,
+                        csharp_enable_inlay_hints_for_implicit_variable_types  = true,
+                        csharp_enable_inlay_hints_for_lambda_parameter_types   = true,
+                        csharp_enable_inlay_hints_for_types                    = true,
+                        dotnet_enable_inlay_hints_for_parameters               = true,
+                    },
+                    ["csharp|code_lens"] = {
+                        dotnet_enable_references_code_lens = true,
+                    },
+                    ["csharp|completion"] = {
+                        dotnet_show_completion_items_from_unimported_namespaces = true,
+                        dotnet_show_name_completion_suggestions                 = true,
+                    },
+                },
+            })
+            require("roslyn").setup(opts)
+        end,
     },
 
     -- LSP keymaps & attach logic
