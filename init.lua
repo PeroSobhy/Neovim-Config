@@ -443,17 +443,21 @@ require("lazy").setup({
             },
             sources = {
                 default = { "lsp", "path", "snippets", "buffer", "lazydev" },
+                per_filetype = {
+                    lua = { inherit_defaults = true, "lazydev" }, -- lazydev only where it's relevant
+                    lsp = { timeout_ms = 5000 },
+                },
                 providers = {
                     lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
                 },
             },
             completion = {
+                list          = { selection = { preselect = true, auto_insert = false } },
                 documentation = { auto_show = true, auto_show_delay_ms = 200 },
                 ghost_text    = { enabled = true },
                 menu          = {
                     draw = {
-                        columns = { { "label", "label_description", gap = 1 } },
-                    },
+                        columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "kind" } }, },
                 },
             },
             signature = { enabled = true },
@@ -565,14 +569,26 @@ require("lazy").setup({
     {
         "seblyng/roslyn.nvim",
         ft = { "cs", "razor" },
-        ---@module 'roslyn.config'
-        opts = {
-            -- "auto" lets Roslyn pick the .sln/.csproj; use "off" if it's too noisy
-            filewatching = "auto",
-        },
+        dependencies = { "saghen/blink.cmp" },
+        opts = { filewatching = "auto" },
         config = function(_, opts)
             vim.lsp.config("roslyn", {
+                capabilities = require("blink.cmp").get_lsp_capabilities(),
                 settings = {
+                    ["csharp|background_analysis"] = {
+                        dotnet_analyzer_diagnostics_scope = "fullSolution",
+                        dotnet_compiler_diagnostics_scope = "fullSolution",
+                    },
+                    ["csharp|completion"] = {
+                        dotnet_show_completion_items_from_unimported_namespaces = true,
+                        dotnet_show_name_completion_suggestions                 = true,
+                        dotnet_provide_regex_completions                        = true,
+                        dotnet_trigger_completion_in_argument_lists             = true,
+                    },
+                    ["csharp|symbol_search"] = {
+                        -- needed for unimported-namespace completion to find framework types
+                        dotnet_search_reference_assemblies = true,
+                    },
                     ["csharp|inlay_hints"] = {
                         csharp_enable_inlay_hints_for_implicit_object_creation = true,
                         csharp_enable_inlay_hints_for_implicit_variable_types  = true,
@@ -582,10 +598,6 @@ require("lazy").setup({
                     },
                     ["csharp|code_lens"] = {
                         dotnet_enable_references_code_lens = true,
-                    },
-                    ["csharp|completion"] = {
-                        dotnet_show_completion_items_from_unimported_namespaces = true,
-                        dotnet_show_name_completion_suggestions                 = true,
                     },
                 },
             })
