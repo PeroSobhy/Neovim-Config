@@ -160,8 +160,11 @@ require("lazy").setup({
         config   = function()
             vim.o.background = "dark"
             require("vscode").setup({
-                transparent     = true,
+                transparent     = false,
                 italic_comments = true,
+                color_overrides = {
+                    vscBack = "#181818",
+                },
             })
             require("vscode").load()
         end,
@@ -282,7 +285,17 @@ require("lazy").setup({
                     highlight_git          = false,
                     add_trailing           = false,
                     indent_width           = 2,
-                    indent_markers         = { enable = false },
+                    indent_markers         = {
+                        enable        = true,
+                        inline_arrows = true,
+                        icons         = {
+                            corner = "└",
+                            edge   = "│",
+                            item   = "│",
+                            bottom = "─",
+                            none   = " ",
+                        },
+                    },
                     icons                  = {
                         webdev_colors = true,
                         git_placement = "before",
@@ -294,55 +307,36 @@ require("lazy").setup({
                             folder_arrow = true,
                             git          = false,
                         },
-                        glyphs        = {
-                            default = "",
-                            symlink = "",
-                            folder = {
-                                arrow_closed = "",
-                                arrow_open   = "",
-                                default      = "",
-                                open         = "",
-                                empty        = "",
-                                empty_open   = "",
-                                symlink      = "",
-                                symlink_open = "",
-                            },
-                        },
+                        -- paste your original glyphs = { ... } block here
                     },
                 },
-                filters             = {
-                    dotfiles = false,
-                    custom   = { "^.git$" },
-                },
+                filters             = { dotfiles = false, custom = { "^.git$" } },
                 diagnostics         = { enable = false },
                 git                 = { enable = false },
                 actions             = {
                     open_file = {
-                        quit_on_open  = true,
+                        quit_on_open  = false, -- keeps the explorer open
                         resize_window = true,
                     },
                 },
-                update_focused_file = {
-                    enable      = true,
-                    update_root = false,
-                },
+                update_focused_file = { enable = true, update_root = false },
             })
 
             vim.cmd([[
-        highlight NvimTreeNormal           guibg=#000000 guifg=#CCCCCC
-        highlight NvimTreeNormalNC         guibg=#000000
-        highlight NvimTreeEndOfBuffer      guibg=#000000
-        highlight NvimTreeRootFolder       guifg=#CCCCCC gui=bold
-        highlight NvimTreeFolderName       guifg=#CCCCCC
-        highlight NvimTreeOpenedFolderName guifg=#CCCCCC gui=bold
-        highlight NvimTreeEmptyFolderName  guifg=#888888
-        highlight NvimTreeFolderIcon       guifg=#C8C8C8
-        highlight NvimTreeFileIcon         guifg=#CCCCCC
-        highlight NvimTreeSpecialFile      guifg=#569CD6 gui=underline
-        highlight NvimTreeIndentMarker     guifg=#444444
-        highlight NvimTreeWinSeparator     guifg=#000000 guibg=#000000
-        highlight NvimTreeCursorLine       guibg=NONE    gui=NONE
-      ]])
+            highlight NvimTreeNormal           guibg=#181818 guifg=#CCCCCC
+            highlight NvimTreeNormalNC         guibg=#181818
+            highlight NvimTreeEndOfBuffer      guibg=#181818
+            highlight NvimTreeRootFolder       guifg=#CCCCCC gui=bold
+            highlight NvimTreeFolderName       guifg=#CCCCCC
+            highlight NvimTreeOpenedFolderName guifg=#CCCCCC gui=bold
+            highlight NvimTreeEmptyFolderName  guifg=#888888
+            highlight NvimTreeFolderIcon       guifg=#C8C8C8
+            highlight NvimTreeFileIcon         guifg=#CCCCCC
+            highlight NvimTreeSpecialFile      guifg=#569CD6 gui=underline
+            highlight NvimTreeIndentMarker     guifg=#666666
+            highlight NvimTreeWinSeparator     guifg=#444444 guibg=#181818
+            highlight NvimTreeCursorLine       guibg=NONE    gui=NONE
+        ]])
         end,
     },
 
@@ -698,7 +692,7 @@ require("lazy").setup({
 
 -- Custom highlights that must persist across colorscheme reloads
 local function apply_custom_highlights()
-    vim.cmd("hi StatusLine guibg=#000000 guifg=#FFFFFF")
+    vim.cmd("hi StatusLine guibg=#181818 guifg=#FFFFFF")
     vim.cmd("hi ModeMsg    guibg=#000000 guifg=#FFFFFF")
     vim.cmd("hi BlinkCmpScrollBarThumb  guibg=#000000")
     vim.cmd("hi BlinkCmpScrollBarGutter guibg=#000000")
