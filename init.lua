@@ -269,7 +269,15 @@ require("lazy").setup({
     {
         "nvim-tree/nvim-tree.lua",
         dependencies = { "echasnovski/mini.icons" },
-        lazy         = true,
+        lazy         = false, -- load at startup
+        keys         = {
+            { "<leader>e", "<cmd>NvimTreeToggle<cr>", desc = "Toggle file explorer" },
+        },
+        init         = function()
+            -- disable netrw so it doesn't conflict with nvim-tree
+            vim.g.loaded_netrw       = 1
+            vim.g.loaded_netrwPlugin = 1
+        end,
         config       = function()
             require("nvim-tree").setup({
                 view                = {
@@ -320,23 +328,50 @@ require("lazy").setup({
                     },
                 },
                 update_focused_file = { enable = true, update_root = false },
+                hijack_directories  = { enable = false }, -- handled below
+                tab                 = { sync = { open = true, close = true } },
             })
 
-            vim.cmd([[
-            highlight NvimTreeNormal           guibg=#121212 guifg=#CCCCCC
-            highlight NvimTreeNormalNC         guibg=#121212
-            highlight NvimTreeEndOfBuffer      guibg=#121212
-            highlight NvimTreeRootFolder       guifg=#CCCCCC gui=bold
-            highlight NvimTreeFolderName       guifg=#CCCCCC
-            highlight NvimTreeOpenedFolderName guifg=#CCCCCC gui=bold
-            highlight NvimTreeEmptyFolderName  guifg=#888888
-            highlight NvimTreeFolderIcon       guifg=#C8C8C8
-            highlight NvimTreeFileIcon         guifg=#CCCCCC
-            highlight NvimTreeSpecialFile      guifg=#569CD6 gui=underline
-            highlight NvimTreeIndentMarker     guifg=#666666
-            highlight NvimTreeWinSeparator     guifg=#444444 guibg=#121212
-            highlight NvimTreeCursorLine       guibg=NONE    gui=NONE
-        ]])
+            local function set_highlights()
+                vim.cmd([[
+                    highlight NvimTreeNormal           guibg=#121212 guifg=#CCCCCC
+                    highlight NvimTreeNormalNC         guibg=#121212
+                    highlight NvimTreeEndOfBuffer      guibg=#121212
+                    highlight NvimTreeRootFolder       guifg=#CCCCCC gui=bold
+                    highlight NvimTreeFolderName       guifg=#CCCCCC
+                    highlight NvimTreeOpenedFolderName guifg=#CCCCCC gui=bold
+                    highlight NvimTreeEmptyFolderName  guifg=#888888
+                    highlight NvimTreeFolderIcon       guifg=#C8C8C8
+                    highlight NvimTreeFileIcon         guifg=#CCCCCC
+                    highlight NvimTreeSpecialFile      guifg=#569CD6 gui=underline
+                    highlight NvimTreeIndentMarker     guifg=#666666
+                    highlight NvimTreeWinSeparator     guifg=#444444 guibg=#121212
+                    highlight NvimTreeCursorLine       guibg=NONE    gui=NONE
+                ]])
+            end
+
+            set_highlights()
+            -- reapply colors if the colorscheme changes or loads later
+            vim.api.nvim_create_autocmd("ColorScheme", { callback = set_highlights })
+
+            -- open the explorer on startup
+            vim.api.nvim_create_autocmd("VimEnter", {
+                callback = function(data)
+                    local ft = vim.bo[data.buf].filetype
+                    if ft == "gitcommit" or ft == "gitrebase" then
+                        return
+                    end
+
+                    -- `nvim some_folder`: cd into it and show an empty buffer
+                    if vim.fn.isdirectory(data.file) == 1 then
+                        vim.api.nvim_set_current_dir(data.file)
+                        vim.cmd.enew()
+                        vim.cmd.bwipeout(data.buf)
+                    end
+
+                    require("nvim-tree.api").tree.toggle({ focus = false, find_file = true })
+                end,
+            })
         end,
     },
 
@@ -710,16 +745,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 })
 apply_custom_highlights()
 
--- Open nvim-tree automatically when starting in a directory
-vim.api.nvim_create_autocmd("VimEnter", {
-    callback = function(data)
-        local is_dir = vim.fn.isdirectory(data.file) == 1
-        if not is_dir then return end
-        vim.cmd.cd(data.file)
-        require("nvim-tree.api").tree.open()
-    end,
-})
-
 -- Auto-close nvim-tree when it's the last window
 vim.api.nvim_create_autocmd("QuitPre", {
     callback = function()
@@ -738,18 +763,6 @@ vim.api.nvim_create_autocmd("QuitPre", {
             for _, w in ipairs(tree_wins) do
                 vim.api.nvim_win_close(w, true)
             end
-        end
-    end,
-})
-
--- Auto-close nvim-tree when selecting a file (tree opens it, then closes)
-vim.api.nvim_create_autocmd("BufWinEnter", {
-    callback = function()
-        local bufname = vim.api.nvim_buf_get_name(0)
-        if bufname:match("NvimTree_") then return end -- ignore tree itself
-        local tree_api = require("nvim-tree.api")
-        if tree_api.tree.is_visible() then
-            tree_api.tree.close()
         end
     end,
 })
