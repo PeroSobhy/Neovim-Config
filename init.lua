@@ -163,7 +163,7 @@ require("lazy").setup({
                 transparent     = false,
                 italic_comments = true,
                 color_overrides = {
-                    vscBack = "#181818",
+                    vscBack = "#121212",
                 },
             })
             require("vscode").load()
@@ -323,9 +323,9 @@ require("lazy").setup({
             })
 
             vim.cmd([[
-            highlight NvimTreeNormal           guibg=#181818 guifg=#CCCCCC
-            highlight NvimTreeNormalNC         guibg=#181818
-            highlight NvimTreeEndOfBuffer      guibg=#181818
+            highlight NvimTreeNormal           guibg=#121212 guifg=#CCCCCC
+            highlight NvimTreeNormalNC         guibg=#121212
+            highlight NvimTreeEndOfBuffer      guibg=#121212
             highlight NvimTreeRootFolder       guifg=#CCCCCC gui=bold
             highlight NvimTreeFolderName       guifg=#CCCCCC
             highlight NvimTreeOpenedFolderName guifg=#CCCCCC gui=bold
@@ -334,7 +334,7 @@ require("lazy").setup({
             highlight NvimTreeFileIcon         guifg=#CCCCCC
             highlight NvimTreeSpecialFile      guifg=#569CD6 gui=underline
             highlight NvimTreeIndentMarker     guifg=#666666
-            highlight NvimTreeWinSeparator     guifg=#444444 guibg=#181818
+            highlight NvimTreeWinSeparator     guifg=#444444 guibg=#121212
             highlight NvimTreeCursorLine       guibg=NONE    gui=NONE
         ]])
         end,
@@ -692,7 +692,7 @@ require("lazy").setup({
 
 -- Custom highlights that must persist across colorscheme reloads
 local function apply_custom_highlights()
-    vim.cmd("hi StatusLine guibg=#181818 guifg=#FFFFFF")
+    vim.cmd("hi StatusLine guibg=#121212 guifg=#FFFFFF")
     vim.cmd("hi ModeMsg    guibg=#000000 guifg=#FFFFFF")
     vim.cmd("hi BlinkCmpScrollBarThumb  guibg=#000000")
     vim.cmd("hi BlinkCmpScrollBarGutter guibg=#000000")
